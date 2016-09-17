@@ -135,11 +135,11 @@ impdomBy(n, x) :- s_pdomBy(n, x), s_pdomsize(x, s), s_max_pdomsize(n, s).
 .decl callStmt(stmt:Statement, var:Variable) output
 callStmt(stmt, var) :- op(stmt, "CALL"), write(stmt, var).
 
-.decl throwStmt(stmt:Statement) output
+.decl throwStmt(stmt:Statement)
 throwStmt(stmt) :- op(stmt, "THROW").
 throwStmt(stmt) :- op(stmt, "THROWI").
 
-.decl ifStmt(stmt:Statement) output
+.decl ifStmt(stmt:Statement)
 ifStmt(stmt) :- op(stmt, "THROWI").
 ifStmt(stmt) :- op(stmt, "JUMPI").
 
@@ -152,20 +152,21 @@ usedFor(x, x) :- usedBy(_, x).
 usedFor(x, z) :- usedBy(x, z).
 usedFor(x, z) :- usedBy(x, y), usedFor(y, z).
 
-.decl ifCond(stmt:Statement, var:Variable) output
+.decl ifCond(stmt:Statement, var:Variable)
 ifCond(stmt, var) :- ifStmt(stmt), read(stmt, var).
 
-.decl controls(x:Statement, y:Statement) output
+.decl controls(x:Statement, y:Statement)
 controls(x, y) :- pdomBy(w1, y), successor(x, w1), !pdomBy(w2, y), successor(x, w2).
 controls(x, z) :- controls(x, y), controls(y, z).
 
-.decl controlledWith(x:Statement, y:Statement, cond:Variable) output
+.decl controlledWith(x:Statement, y:Statement, cond:Variable)
 controlledWith(x, y, cond) :- controls(y, x), ifCond(x, cond).
 
 // --------------------------------------
 
 .decl safeCall(u:Statement) output
 safeCall(u) :- callStmt(u, var), throwStmt(v), controlledWith(v, _, cond), usedFor(var, cond).
+safeCall(u) :- callStmt(u, var), throwStmt(v), usedFor(var, cond), read(v, cond).
 
 .decl unsafeCall(u:Statement) output
 unsafeCall(u) :- callStmt(u, _), !safeCall(u).
